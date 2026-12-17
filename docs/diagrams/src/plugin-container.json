@@ -1,0 +1,121 @@
+{
+ "type": "c4",
+ "level": "container",
+ "title": "the NotebookLM plugin",
+ "desc": "You run a send in Obsidian. The plugin code reads the note from your vault and drives the panel, an embedded browser that shows Gemini Notebook with your sign-in. Page functions run inside the panel's web page: they list your notebooks and fill Gemini Notebook's Copied text dialog.",
+ "names": {
+  "server": "In Obsidian"
+ },
+ "boundaries": [
+  {
+   "id": "plugin",
+   "name": "NotebookLM plugin",
+   "type": "Obsidian plugin"
+  }
+ ],
+ "elements": [
+  {
+   "id": "you",
+   "type": "person",
+   "name": "You",
+   "description": "Sends notes, chooses the notebook",
+   "col": 0,
+   "row": 0
+  },
+  {
+   "id": "vault",
+   "type": "database",
+   "external": true,
+   "icon": "folder",
+   "name": "Your vault",
+   "tech": "Markdown files",
+   "description": "Notes, and the diagnostics file",
+   "col": 1,
+   "row": 0,
+   "tag": "Your computer"
+  },
+  {
+   "id": "code",
+   "type": "container",
+   "kind": "server",
+   "icon": "code",
+   "name": "Plugin code",
+   "tech": "JavaScript",
+   "description": "Commands, picker, send steps",
+   "col": 0,
+   "row": 1,
+   "parent": "plugin"
+  },
+  {
+   "id": "panel",
+   "type": "container",
+   "kind": "server",
+   "icon": "browser",
+   "name": "The panel",
+   "tech": "Electron webview",
+   "description": "Shows Gemini Notebook, keeps your sign-in",
+   "col": 0,
+   "row": 2,
+   "parent": "plugin"
+  },
+  {
+   "id": "page",
+   "type": "container",
+   "kind": "server",
+   "icon": "function",
+   "name": "Page functions",
+   "tech": "JavaScript in the page",
+   "description": "List notebooks, fill the dialog",
+   "col": 1,
+   "row": 2,
+   "parent": "plugin"
+  },
+  {
+   "id": "site",
+   "type": "system",
+   "external": true,
+   "icon": "globe",
+   "name": "Gemini Notebook",
+   "description": "Google's notebook site",
+   "col": 0,
+   "row": 3,
+   "tag": "Google"
+  }
+ ],
+ "relations": [
+  {
+   "from": "you",
+   "to": "code",
+   "label": "Runs a send"
+  },
+  {
+   "from": "code",
+   "to": "vault",
+   "label": "Reads the note",
+   "route": "hv"
+  },
+  {
+   "from": "code",
+   "to": "panel",
+   "label": "Opens pages, runs page functions",
+   "tech": "executeJavaScript"
+  },
+  {
+   "from": "panel",
+   "to": "page",
+   "label": "Runs inside its page"
+  },
+  {
+   "from": "panel",
+   "to": "site",
+   "label": "Shows the site",
+   "tech": "HTTPS"
+  },
+  {
+   "from": "page",
+   "to": "site",
+   "label": "Lists notebooks, adds sources",
+   "route": "vh"
+  }
+ ]
+}

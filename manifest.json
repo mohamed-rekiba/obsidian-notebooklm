@@ -1,0 +1,9 @@
+{
+  "id": "notebooklm",
+  "name": "NotebookLM",
+  "version": "2.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Show Gemini Notebook (NotebookLM) in a side panel and add notes to a notebook as sources.",
+  "author": "Muhammad Rekiba",
+  "isDesktopOnly": true
+}

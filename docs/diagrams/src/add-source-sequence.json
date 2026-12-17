@@ -1,0 +1,38 @@
+{
+ "type": "sequence",
+ "title": "Send a note to a notebook",
+ "desc": "You run Send current note. The plugin reads the note, checks your sign-in in the panel, and lists your notebooks for the picker. After you choose a notebook, the plugin opens its Add sources dialog and fills the Copied text dialog in short steps, then waits until the dialog closes.",
+ "names": {"server": "In Obsidian", "neutral": "Google"},
+ "participants": [
+  {"id": "you", "text": "You", "kind": "you"},
+  {"id": "code", "text": "Plugin code", "kind": "server", "icon": "code"},
+  {"id": "panel", "text": "The panel", "kind": "server", "icon": "browser"},
+  {"id": "site", "text": "Gemini Notebook", "kind": "neutral", "icon": "globe"}
+ ],
+ "messages": [
+  {"from": "you", "to": "code", "text": "Send current note"},
+  {"from": "code", "to": "code", "text": "read the note", "note": "drop the frontmatter"},
+  {"from": "code", "to": "panel", "text": "check the sign-in"},
+  {"from": "panel", "to": "site", "text": "list the notebooks"},
+  {"from": "site", "to": "panel", "text": "your notebooks", "reply": true},
+  {"from": "panel", "to": "code", "text": "notebooks", "reply": true},
+  {"from": "code", "to": "you", "text": "show the picker"},
+  {"from": "you", "to": "code", "text": "choose a notebook"},
+  {"from": "code", "to": "panel", "text": "open Add sources"},
+  {"from": "code", "to": "panel", "text": "choose Copied text"},
+  {"from": "code", "to": "panel", "text": "fill the text, press Insert", "note": "never retried"},
+  {"from": "panel", "to": "site", "text": "add the source"},
+  {"from": "code", "to": "panel", "text": "wait until the dialog closes"},
+  {"from": "code", "to": "you", "text": "added 1 note", "tone": "pass"}
+ ],
+ "frames": [
+  {"kind": "loop", "from": 8, "to": 12, "label": "for each note"}
+ ],
+ "activations": [
+  {"on": "code", "from": 0, "to": 13},
+  {"on": "panel", "from": 2, "to": 5},
+  {"on": "site", "from": 3, "to": 4},
+  {"on": "panel", "from": 8, "to": 12},
+  {"on": "site", "from": 11, "to": 11}
+ ]
+}
