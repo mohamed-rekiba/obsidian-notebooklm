@@ -11,7 +11,7 @@ All code is in `main.js`, in four parts:
 
 | Part | Lines in `main.js` | What it holds |
 |---|---|---|
-| Settings in code | `ORIGIN` to `PANEL_CSS` | The site address, the storage name for the sign-in, the notebook id pattern, and CSS for the panel. |
+| Settings in code | `ORIGIN` to `PANEL_CSS` | The site address, the storage name for the sign-in, the notebook id pattern, the zoom limits, and CSS for the panel. |
 | Page functions | `pageInfo` to `pageFillAndInsert` | Functions that run inside the page. |
 | Helpers | `isPanelUrl`, `notebookUrl`, `stripFrontmatter` | Address checks and note text. |
 | Obsidian parts | `NotebookView`, `NotebookPicker`, `NotebookLMPlugin` | The panel, the picker, and the commands. |
@@ -32,6 +32,18 @@ The panel has two methods for the rest of the plugin:
 - `run(fn, ...args)` runs a page function. It sends the function's source text, and passes each argument through `JSON.stringify`. It returns the function's result, and waits for it when the result is a promise. It throws when the page reloads while the function runs.
 
 On each page load, the panel adds `PANEL_CSS` to the page. This CSS puts Gemini Notebook's dialogs and menus on top of the page, with a solid background. Without it, they draw behind the page text in Obsidian.
+
+## Zoom and full screen
+
+Gemini Notebook has two layouts. Below 1050 CSS pixels it shows a narrow layout with Sources, Chat and Studio tabs. At 1050 pixels and over it shows the wide layout, as in a normal browser window. When the page width crosses 1050 pixels, the site removes the video player and builds a new one, so the video loads again.
+
+Full screen makes the page as wide as the screen. In the narrow layout this crosses 1050 pixels, so the site rebuilds the player during full screen. Chromium then ends full screen, because the full-screen element left the page.
+
+So the panel keeps the page in the wide layout. `fitZoom` sets the page zoom to the panel width divided by 1080 (`WIDE_LAYOUT_MIN` plus a margin), at most 100%. A `ResizeObserver` calls it again each time the panel changes size. For a panel of 1029 pixels the zoom is about 95%. Full screen then stays in the wide layout, and the video keeps playing, as on the website. The plugin does not change full screen itself.
+
+Below 70% zoom (`MIN_ZOOM`, a panel narrower than about 750 pixels) text gets too small, so the panel keeps 100% and the narrow layout. In that layout full screen ends at once. Make the panel wider to use full screen.
+
+Full screen fills the Obsidian window, not the whole Mac screen.
 
 ## Page functions
 
@@ -103,6 +115,7 @@ These are parts of Gemini Notebook that Google does not document. When one chang
 | The paste box labeled "Pasted text" | `pageInfo`, `pageFillAndInsert` |
 | A new notebook opens at `/notebook/<id>` | `createNotebook` |
 | Angular Material class names in `PANEL_CSS` | the panel |
+| The layout switch at `(max-width: 1050px)` | `WIDE_LAYOUT_MIN`, `fitZoom` |
 
 ## Tests
 

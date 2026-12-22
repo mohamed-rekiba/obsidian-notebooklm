@@ -19,6 +19,14 @@ const ORIGIN = 'https://notebook.google.com';
 const VIEW_TYPE = 'notebooklm-view';
 const PARTITION = 'persist:notebooklm'; // Keeps the Google sign-in between restarts.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Below this width in CSS pixels, Gemini Notebook shows a narrow layout with
+// tabs. A side panel is usually that narrow. Full screen makes the page wide,
+// so the site switches layout and rebuilds the video player, and Chromium
+// ends full screen because the full-screen element left the page. The panel
+// therefore zooms the page out to stay in the wide layout, where full screen
+// works as on the website. Taken from the site's "(max-width: 1050px)" rule.
+const WIDE_LAYOUT_MIN = 1050;
+const MIN_ZOOM = 0.7; // Below this, text is too small: the panel keeps 100%.
 const NOTEBOOK_PATH = /^\/notebook\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
 
 // Added to the panel's page on each load. Inside Obsidian (Chromium 150) the
@@ -173,6 +181,8 @@ class NotebookView extends ItemView {
     super(leaf);
     this.webview = null;
     this.ready = null;
+    this.domReady = false;
+    this.resizeObserver = null;
   }
 
   getViewType() { return VIEW_TYPE; }
@@ -202,13 +212,32 @@ class NotebookView extends ItemView {
     this.ready = new Promise((resolve) => webview.addEventListener('dom-ready', () => resolve(), { once: true }));
     webview.addEventListener('dom-ready', () => {
       webview.insertCSS(PANEL_CSS).catch(() => {});
+      this.domReady = true;
+      this.fitZoom();
     });
     root.appendChild(webview);
     this.webview = webview;
+
+    // Refit when the panel is resized, also when the page enters or leaves
+    // full screen. Both sizes then stay in the wide layout.
+    this.resizeObserver = new ResizeObserver(() => this.fitZoom());
+    this.resizeObserver.observe(webview);
   }
 
   async onClose() {
+    if (this.resizeObserver) this.resizeObserver.disconnect();
+    this.resizeObserver = null;
     this.webview = null;
+  }
+
+  // Zooms the page out so that it is wider than WIDE_LAYOUT_MIN CSS pixels,
+  // the width of the site's wide layout. See WIDE_LAYOUT_MIN.
+  fitZoom() {
+    const webview = this.webview;
+    if (!webview || !this.domReady || !webview.clientWidth) return;
+    const zoom = Math.min(1, webview.clientWidth / (WIDE_LAYOUT_MIN + 30));
+    const target = zoom >= MIN_ZOOM ? zoom : 1; // Too narrow: keep text readable.
+    if (Math.abs(webview.getZoomFactor() - target) > 0.001) webview.setZoomFactor(target);
   }
 
   currentUrl() {
